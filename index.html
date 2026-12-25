@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Winterwald</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Ein winterliches Memory mit Vögeln, Schneebällen und einer Landschaft, die mitwächst.">
+<meta name="theme-color" content="#1d3261">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Winterwald">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="home" class="screen">
+  <header class="top">
+    <h1 id="title">Winterwald</h1>
+    <div class="topbtns">
+      <button class="round" id="moon" type="button"></button>
+      <button class="round snd" type="button"></button>
+    </div>
+  </header>
+  <div id="pan" tabindex="0" aria-label="Winterlandschaft, seitlich verschiebbar"><svg id="scene" viewBox="0 0 1600 900" role="group" aria-label="Winterwald"></svg></div>
+  <section class="ground">
+    <div class="progress">
+      <p id="next"></p>
+      <div class="bar"><i id="barfill"></i></div>
+      <p id="daily"></p>
+    </div>
+    <button id="resume" class="main" type="button" hidden>Runde fortsetzen</button>
+    <div class="sizes" id="sizes"></div>
+    <button id="toAlbum" class="link" type="button"></button>
+  </section>
+</main>
+
+<main id="game" class="screen" hidden>
+  <header class="hud">
+    <button class="round" id="quit" type="button" aria-label="Zurück zum Winterwald"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>
+    <p id="status" aria-live="polite"></p>
+    <button class="round snd" type="button"></button>
+  </header>
+  <div id="field"><div id="board"></div></div>
+  <footer class="tools">
+    <button id="polly" class="tool" type="button"><span class="pic" id="pollypic"></span><span id="pollytxt"></span></button>
+    <button id="ball" class="tool" type="button" aria-pressed="false"><span class="pic" id="ballpic"></span><span id="balltxt"></span></button>
+  </footer>
+</main>
+
+<main id="album" class="screen" hidden>
+  <header class="hud">
+    <button class="round" id="albumBack" type="button" aria-label="Zurück zum Winterwald"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>
+    <h2 id="albumtitle">Album</h2><span class="spacer"></span>
+  </header>
+  <div class="tabs" id="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-album" aria-controls="page-album">Album</button>
+    <button type="button" role="tab" id="tab-badges" aria-controls="page-badges">Abzeichen</button>
+    <button type="button" role="tab" id="tab-stats" aria-controls="page-stats">Statistik</button>
+  </div>
+  <div class="albumscroll">
+    <section id="page-album" role="tabpanel" aria-labelledby="tab-album">
+      <p id="albuminfo"></p>
+      <div id="albumgrid" class="grid"></div>
+      <h3 id="nighthead">Um Mitternacht</h3>
+      <div id="nightgrid" class="grid"></div>
+      <h3>Im Winterwald</h3>
+      <ul id="itemlist"></ul>
+    </section>
+    <section id="page-badges" role="tabpanel" aria-labelledby="tab-badges"><p id="badgeinfo"></p><div id="badgegrid"></div></section>
+    <section id="page-stats" role="tabpanel" aria-labelledby="tab-stats"><dl id="statlist"></dl><h3>Bestwerte</h3><div id="bests"></div><p id="statnote"></p><button id="toPlayer" class="link" type="button"></button></section>
+  </div>
+</main>
+
+<dialog id="win">
+  <svg id="winsign" viewBox="0 0 100 132" aria-hidden="true"></svg>
+  <h2 id="wintitle"></h2>
+  <div id="winstars"></div>
+  <p id="winflakes"></p>
+  <p id="winbest"></p>
+  <p id="winnew"></p>
+  <button id="again" class="main" type="button">Noch eine Runde</button>
+  <button id="look" class="link" type="button">Zum Winterwald</button>
+</dialog>
+
+<dialog id="namedlg">
+  <form method="dialog">
+    <div class="namepic" id="namepic"></div>
+    <label for="nameinput">Wie heißt euer Graupapagei?</label>
+    <input id="nameinput" maxlength="16" autocomplete="off">
+    <button class="main" type="submit" value="ok">Namen speichern</button>
+    <button class="link" type="button" id="namecancel">Abbrechen</button>
+  </form>
+</dialog>
+
+<dialog id="playerdlg">
+  <form method="dialog">
+    <div class="namepic" id="playerpic"></div>
+    <label for="playerinput">Wie heißt du?</label>
+    <input id="playerinput" maxlength="16" autocomplete="off">
+    <button class="main" type="submit" value="ok">Los geht’s</button>
+    <button class="link" type="button" id="playercancel">Ohne Namen spielen</button>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<script src="js/art.js"></script>
+<script src="js/night.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/badges.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/snow.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
