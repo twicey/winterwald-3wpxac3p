@@ -109,6 +109,7 @@
       '<g pointer-events="none"><path d="M480 590H610C622 590 622 632 610 632H590L596 648L568 632H480C468 632 468 590 480 590Z" fill="#fff"/><text x="545" y="618" text-anchor="middle" font-family="Mulish,sans-serif" font-weight="800" font-size="19" fill="#1c2747">Wie heiße ich?</text></g>');
     const egg = WW.eggFor(S.player);
     if (egg) $('scene').insertAdjacentHTML('beforeend', WW.eggArt(egg, S.eggs[egg.id]));
+    if (egg?.pair && S.eggs[egg.id]) moveIn();
     $('next').innerHTML = next ? `Noch <b>${flakesText(next.at - S.flakes)}</b> bis: ${next.name}` : `Dein Winterwald ist vollständig. <b>${flakesText(S.flakes)}</b> gesammelt`;
     $('barfill').style.width = next ? `${(S.flakes - prev) / (next.at - prev) * 100}%` : '100%';
     $('daily').textContent = (xmas() ? `${call('Frohe Weihnachten')}! ` : '') + (friday() ? 'Freitags verliebt: Heute zählt jede Runde doppelt.' : S.day !== today() ? 'Die erste Runde heute zählt doppelt.' : '');
@@ -138,15 +139,38 @@
     if (egg) toast(`${polly()}: „${S.eggs[egg.id] ? egg.says[said++ % egg.says.length] : egg.hint}“`, 5000);
   };
   let said = 0;
+  const moveIn = () => { document.querySelector('.pollybird').innerHTML = WW.eggPair(); };
+  // Der zweite Papagei schüttelt den Schnee ab und fliegt ans Fenster
+  function flyHome(egg) {
+    const g = document.querySelector('.egg'), pic = g.querySelector('.eggpic');
+    const land = () => {
+      if (!g.isConnected) return; // inzwischen neu gezeichnet, dann sitzt er schon dort
+      g.remove(); moveIn();
+      const b = document.querySelector('.pollybird');
+      b.classList.remove('hop'); void b.getBoundingClientRect(); b.classList.add('hop');
+      WW.burst(b, true, 24); sfx.pair();
+    };
+    WW.burst(g, false, 18);
+    g.querySelector(':scope > path')?.remove();
+    g.style.pointerEvents = 'none';
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { panTo(430); return land(); }
+    setTimeout(() => { if (g.isConnected) panTo(430, true); }, 750);
+    const dx = 612 - egg.x, dy = 640 - egg.y;
+    pic.animate([{ transform: 'none' }, { transform: 'translate(0px,-14px)', offset: 0.15 }, { transform: 'none', offset: 0.3 },
+      { transform: `translate(${dx * 0.5}px,${dy - 130}px)`, offset: 0.68 }, { transform: `translate(${dx}px,${dy}px)` }], { duration: 2000, easing: 'ease-in-out', fill: 'forwards' });
+    setTimeout(land, 2000);
+  }
   // Persönlicher Fund: beim ersten Mal gibt es das Abzeichen, danach nur noch Freude
   const touchEgg = () => {
     const egg = WW.eggFor(S.player), first = !S.eggs[egg.id];
     if (first) {
       S.eggs[egg.id] = today(); save();
       const medals = award();
-      document.querySelector('.egg').outerHTML = WW.eggArt(egg, true);
+      if (!egg.pair) document.querySelector('.egg').outerHTML = WW.eggArt(egg, true);
       toast(`${egg.found} Neues Abzeichen: ${medals.join(', ')}.`, 6500);
     }
+    if (egg.pair) { sfx[egg.sound](); return flyHome(egg); }
     const g = document.querySelector('.egg'), pic = g.querySelector('.eggpic');
     pic.classList.remove('hop'); void pic.getBoundingClientRect(); pic.classList.add('hop');
     WW.burst(g, true, first ? 24 : 10);

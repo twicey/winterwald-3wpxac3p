@@ -31,8 +31,18 @@
       <path d="M52 34C50 10 80 6 84 24" stroke="#6b3fa0" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="46" y="28" width="11" height="18" rx="5.500" fill="#2a949f"/>`
   });
 
+  // Zwei schnäbelnde Papageien, um Mitternacht beide mit Kajal
+  const pair = () => `<g transform="translate(-.5 32) scale(.58)">${WW.art('graupapagei')}</g><g transform="translate(100.5 32) scale(-.58 .58)">${WW.art('graupapagei')}</g>${heart(50, 20, 0.8, '#d62f4b')}`;
+  ART.papageienpaar = pair();
+  WW.eggPair = () => `<g class="pair" transform="translate(576 634) scale(.92)">${pair()}</g>`;
+
   // x, y, s: Lage und Größe in der Landschaft, hint: Hinweis vom Papagei vor dem Fund, says: danach
+  // pair: zieht nach dem Fund zum Papagei ans Fenster
   const EGGS = [
+    { id: 'partner', keys: [2328681685, 2395792161, 3979109686, 3625943609], x: 62, y: 612, s: 88, art: 'graupapagei', open: 'papageienpaar', sound: 'chirp', pair: true, nightSnow: '#c9b8ee', snow: 'M58 706C62 672 84 662 106 664C130 662 150 676 156 706C130 714 84 714 58 706Z',
+      badge: ['Zwei Schnäbel, ein Herz', 'Den zweiten Papagei in der Tanne finden'], found: 'Liebe auf den ersten Pfiff! Der zweite Papagei zieht gleich mit ein.',
+      hint: 'Links in der Tanne sitzt jemand mit rotem Schwanz. Stellst du uns vor?',
+      says: ['Lecker Vogel …', 'Mhhhh … lecker', 'Wo wird …'] },
     { id: 'maus', keys: [3025502592, 602317728, 870759632, 3237960019, 66677174], x: 1470, y: 556, s: 84, art: 'schlafmaus', open: 'wachmaus', sound: 'solo',
       badge: ['Kopfüber', 'Die schlafende Fledermaus wecken'], found: 'Du hast die Fledermaus geweckt. Sie mag dich trotzdem.',
       hint: 'Ganz rechts im Baum hängt jemand kopfüber. Von mir weißt du das nicht.',
@@ -53,8 +63,8 @@
     return word ? EGGS.find(e => e.keys.includes(hash(word))) : undefined;
   };
   // Vor dem Fund halb zugeschneit oder schlafend
-  WW.eggArt = (e, found) => `<g class="egg${found ? ' found' : ''}" data-egg="${e.id}"><circle cx="${e.x + e.s / 2}" cy="${e.y + e.s / 2}" r="72" fill="#fff" opacity="0"/>
-    <g class="eggpic"><g transform="translate(${e.x} ${e.y}) scale(${e.s / 100})">${ART[found ? e.open : e.art]}</g></g>${e.snow && !found ? `<path d="${e.snow}" fill="${WW.night ? '#3a2860' : '#fff'}"/>` : ''}</g>`;
+  WW.eggArt = (e, found) => found && e.pair ? '' : `<g class="egg${found ? ' found' : ''}" data-egg="${e.id}"><circle cx="${e.x + e.s / 2}" cy="${e.y + e.s / 2}" r="72" fill="#fff" opacity="0"/>
+    <g class="eggpic"><g transform="translate(${e.x} ${e.y}) scale(${e.s / 100})">${WW.art(found ? e.open : e.art)}</g></g>${e.snow && !found ? `<path d="${e.snow}" fill="${WW.night ? e.nightSnow || '#3a2860' : '#fff'}"/>` : ''}</g>`;
 
   // Diese Abzeichen erscheinen erst, wenn sie verdient sind
   EGGS.forEach(e => BADGES.push({ id: e.id, art: e.open, name: e.badge[0], how: e.badge[1], goal: 1, have: s => s.eggs[e.id] ? 1 : 0, egg: true }));
