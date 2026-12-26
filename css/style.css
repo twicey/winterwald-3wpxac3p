@@ -133,7 +133,7 @@ dialog label{display:block;font-weight:800;font-size:18px;margin-bottom:10px}
 dialog input{width:100%;font:inherit;font-size:18px;min-height:50px;text-align:center;border:2px solid var(--blau);border-radius:14px;margin-bottom:14px;color:inherit;background:#fff;user-select:text;-webkit-user-select:text}
 
 #winsign{display:none;width:58px;margin:0 auto 8px}
-[data-mode=nacht] .moon,.secret.found{cursor:pointer}
+[data-mode=nacht] .moon,.secret.found,.egg.found{cursor:pointer}
 .secret:not(.found) .petal{opacity:.5}
 
 /* Mitternacht */
@@ -174,7 +174,7 @@ dialog input{width:100%;font:inherit;font-size:18px;min-height:50px;text-align:c
   .bulb{animation:bulb 2.200s infinite}
   .skate{animation:skate 14s infinite ease-in-out}
   .item.fresh{animation:fresh 1.200s cubic-bezier(.3,1.600,.5,1) .5s backwards;transform-box:fill-box;transform-origin:50% 100%}
-  .pollybird.hop{animation:hop .5s;transform-box:fill-box}
+  :is(.pollybird,.eggpic).hop{animation:hop .5s;transform-box:fill-box}
 }
 @keyframes puff{50%{transform:translate(7px,-10px)}}
 @keyframes glimmer{0%,84%,100%{opacity:.5}92%{opacity:1}}

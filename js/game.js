@@ -15,7 +15,7 @@
   const svg = id => `<svg viewBox="0 0 100 100" aria-hidden="true">${WW.art(id)}</svg>`;
   const byId = Object.fromEntries([...MOTIFS, ...NIGHT].map(m => [m.id, m]));
 
-  const fresh = () => ({ flakes: 0, found: {}, rounds: 0, day: '', name: '', sound: true, seen: 0, round: null, badges: {}, stats: null, night: false, rose: false, player: null });
+  const fresh = () => ({ flakes: 0, found: {}, rounds: 0, day: '', name: '', sound: true, seen: 0, round: null, badges: {}, stats: null, night: false, rose: false, player: null, eggs: {} });
   const freshStats = () => ({ pairs: 0, moves: 0, hits: 0, ms: 0, hearts: 0, streak: 0, balls: 0, polly: 0, solo: 0, days: 0, nights: 0, doves: 0, fridays: 0, by: {} });
   let S = fresh();
   try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY))); } catch { /* neuer Spielstand */ }
@@ -34,7 +34,7 @@
   const friday = () => new Date().getDay() === 5;
   const unlocked = () => ITEMS.filter(i => S.flakes >= i.at).length;
   const polly = () => S.name || 'Papagei';
-  // „Annas Album“, „Kris’ Album“ oder einfach „Album“
+  // „Annas Album“, „Max’ Album“ oder einfach „Album“
   const mine = what => S.player ? `${S.player}${/[sßxz]$/i.test(S.player) ? '’' : 's'} ${what}` : what;
   const call = text => S.player ? `${text}, ${S.player}` : text;
   const flakesText = n => n === 1 ? '1 Schneeflocke' : `${n} Schneeflocken`;
@@ -107,6 +107,8 @@
     const n = unlocked(), next = ITEMS[n], prev = n ? ITEMS[n - 1].at : 0;
     $('scene').innerHTML = WW.scene(S.flakes) + (S.name ? '' :
       '<g pointer-events="none"><path d="M480 590H610C622 590 622 632 610 632H590L596 648L568 632H480C468 632 468 590 480 590Z" fill="#fff"/><text x="545" y="618" text-anchor="middle" font-family="Mulish,sans-serif" font-weight="800" font-size="19" fill="#1c2747">Wie heiße ich?</text></g>');
+    const egg = WW.eggFor(S.player);
+    if (egg) $('scene').insertAdjacentHTML('beforeend', WW.eggArt(egg, S.eggs[egg.id]));
     $('next').innerHTML = next ? `Noch <b>${flakesText(next.at - S.flakes)}</b> bis: ${next.name}` : `Dein Winterwald ist vollständig. <b>${flakesText(S.flakes)}</b> gesammelt`;
     $('barfill').style.width = next ? `${(S.flakes - prev) / (next.at - prev) * 100}%` : '100%';
     $('daily').textContent = (xmas() ? `${call('Frohe Weihnachten')}! ` : '') + (friday() ? 'Freitags verliebt: Heute zählt jede Runde doppelt.' : S.day !== today() ? 'Die erste Runde heute zählt doppelt.' : '');
@@ -131,10 +133,28 @@
     const b = document.querySelector('.pollybird');
     b.classList.remove('hop'); void b.getBoundingClientRect(); b.classList.add('hop');
     sfx.chirp();
-    if (!S.name) askName();
+    if (!S.name) return askName();
+    const egg = WW.eggFor(S.player);
+    if (egg) toast(`${polly()}: „${S.eggs[egg.id] ? egg.says[said++ % egg.says.length] : egg.hint}“`, 5000);
+  };
+  let said = 0;
+  // Persönlicher Fund: beim ersten Mal gibt es das Abzeichen, danach nur noch Freude
+  const touchEgg = () => {
+    const egg = WW.eggFor(S.player), first = !S.eggs[egg.id];
+    if (first) {
+      S.eggs[egg.id] = today(); save();
+      const medals = award();
+      document.querySelector('.egg').outerHTML = WW.eggArt(egg, true);
+      toast(`${egg.found} Neues Abzeichen: ${medals.join(', ')}.`, 6500);
+    }
+    const g = document.querySelector('.egg'), pic = g.querySelector('.eggpic');
+    pic.classList.remove('hop'); void pic.getBoundingClientRect(); pic.classList.add('hop');
+    WW.burst(g, true, first ? 24 : 10);
+    sfx[egg.sound]();
   };
   $('scene').addEventListener('click', e => {
     if (e.target.closest('.polly')) return greet();
+    if (e.target.closest('.egg')) return touchEgg();
     if (e.target.closest('.secret') || (S.rose && e.target.closest('.moon'))) return toggleMode();
     const it = e.target.closest('.item');
     if (it) { WW.burst(it, true, 10); sfx.chirp(); }
@@ -413,7 +433,7 @@
   const span = ms => { const m = Math.floor(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 
   function renderBadges() {
-    const list = BADGES.filter(b => S.rose || !b.secret), n = list.filter(b => S.badges[b.id]).length;
+    const list = BADGES.filter(b => b.egg ? S.badges[b.id] : S.rose || !b.secret), n = list.filter(b => S.badges[b.id]).length;
     $('badgeinfo').textContent = `${n} von ${list.length} Abzeichen verdient`;
     $('badgegrid').innerHTML = list.map(b => {
       const got = S.badges[b.id], have = Math.min(b.have(S), b.goal);
@@ -454,6 +474,30 @@
     if (!$('home').hidden) { fitScene(); panTo(homeX()); }
     fitBoard();
   });
+  // Online trägt die Seite eine Version (tools/veroeffentlichen.sh). Gibt es eine neue, lädt das Startbild neu, nie mitten im Spiel.
+  const version = document.documentElement.dataset.version;
+  let checked = 0, latest = version;
+  const idle = () => !$('home').hidden && !document.querySelector('dialog[open]');
+  async function update() {
+    if (!version || document.hidden || !idle()) return;
+    if (latest === version && Date.now() - checked > 60000) {
+      checked = Date.now();
+      try {
+        const r = await fetch('version.txt', { cache: 'no-store' });
+        if (r.ok) latest = (await r.text()).trim() || version;
+      } catch { /* offline */ }
+    }
+    if (latest === version || !idle()) return;
+    try {
+      if (sessionStorage.getItem('winterwald.reload') === latest) return; // nur ein Versuch je Version
+      sessionStorage.setItem('winterwald.reload', latest);
+    } catch { return; }
+    location.reload();
+  }
+  document.addEventListener('visibilitychange', update);
+  addEventListener('pageshow', update);
+  setInterval(update, 300000);
+
   paintMode();
   show('home');
   const early = award();
