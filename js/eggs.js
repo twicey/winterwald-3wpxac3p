@@ -33,7 +33,7 @@
 
   // x, y, s: Lage und Größe in der Landschaft, hint: Hinweis vom Papagei vor dem Fund, says: danach
   const EGGS = [
-    { id: 'maus', keys: [3025502592, 602317728, 870759632, 3237960019, 66677174], x: 1470, y: 556, s: 84, art: 'schlafmaus', open: 'wachmaus', sound: 'bell',
+    { id: 'maus', keys: [3025502592, 602317728, 870759632, 3237960019, 66677174], x: 1470, y: 556, s: 84, art: 'schlafmaus', open: 'wachmaus', sound: 'solo',
       badge: ['Kopfüber', 'Die schlafende Fledermaus wecken'], found: 'Du hast die Fledermaus geweckt. Sie mag dich trotzdem.',
       hint: 'Ganz rechts im Baum hängt jemand kopfüber. Von mir weißt du das nicht.',
       says: ['Ich bin nicht grau. Ich bin ausgewaschenes Schwarz.', 'Kajal sitzt, Federn sitzen, Weltschmerz sitzt auch.', 'Schwarz ist keine Farbe. Schwarz ist eine Umarmung.'] },

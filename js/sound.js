@@ -23,7 +23,16 @@
     note(f, t + i * 0.27, d, vol * v, 'triangle');
     note(f * 1.006, t + i * 0.27 + 0.02, d, vol * v * 0.7);
   });
+  // Weicher Klavierton: Grundton mit schneller verklingenden Obertönen
+  const piano = (f, t, d) => [[1, 0.075, 1], [2, 0.026, 0.6], [3, 0.011, 0.4], [4, 0.005, 0.25]].forEach(([k, v, l]) => note(f * k, t, d * l, v));
+  let soloEnd = 0;
   WW.sfx = {
+    // Zwölf Töne für die Fledermaus: e h fis gis, cis gis dis e, gis dis ais h. Läuft immer erst zu Ende.
+    solo: () => {
+      if (performance.now() < soloEnd) return;
+      if (WW.soundOn()) soloEnd = performance.now() + 5000;
+      [64, 71, 78, 80, 61, 68, 75, 76, 56, 63, 70, 71].forEach((m, i) => piano(440 * 2 ** ((m - 69) / 12), i * 0.34, i % 4 ? 1.8 : 2.6));
+    },
     flip: () => note(WW.night ? 392 : 520, 0, 0.12, 0.03, 'triangle'),
     pair: () => WW.night ? [440, 523, 659].forEach((f, i) => dark(f, i * 0.11)) : [784, 1047, 1319].forEach((f, i) => note(f, i * 0.09, 0.9)),
     wind: () => note(190, 0, 1, 0.035, 'triangle', 420),
